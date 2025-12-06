@@ -1,0 +1,164 @@
+/* GLOBAL SETTINGS */
+:root {
+    --bs-body-font-size: 1.1rem;
+    --brand-blue: #007bff;
+    --brand-dark: #0056b3;
+}
+
+body {
+    background-color: #f4f7f6;
+    font-family: 'Segoe UI', 'Roboto', sans-serif;
+    height: 100vh;
+    overflow: hidden; 
+}
+
+/* ========================================= */
+/* NAVBAR STYLING                            */
+/* ========================================= */
+.navbar {
+    padding: 0.8rem 2rem; 
+    background: linear-gradient(135deg, var(--brand-blue) 0%, var(--brand-dark) 100%) !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.navbar-brand {
+    font-size: 2rem !important;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: white !important;
+    text-shadow: 0px 2px 4px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+}
+
+/* ========================================= */
+/* SIMPLE LINK STYLING (.nav-btn)            */
+/* ========================================= */
+.nav-btn {
+    /* Layout */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    padding: 10px 26px;
+    
+    /* Typography */
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-decoration: none; /* Important for <a> tags */
+    
+    /* Shape & Border */
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50px;
+    
+    /* Simple Transition (Color only, no movement) */
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-btn i {
+    margin-right: 8px;
+    font-size: 1.2em;
+}
+
+/* HOVER: Simple Color Swap */
+.nav-btn:hover {
+    background: #ffffff;
+    color: var(--brand-blue);
+    border-color: #ffffff;
+    /* No transform/scale here anymore */
+}
+
+/* LOGOUT BUTTON */
+.btn-logout {
+    margin-left: 1rem;
+    border-color: rgba(255, 200, 200, 0.5);
+    background: rgba(220, 53, 69, 0.2);
+}
+.btn-logout:hover {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+/* ========================================= */
+/* REST OF APP                               */
+/* ========================================= */
+.card { border: none; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.btn { border-radius: 8px; font-weight: 600; }
+.table thead th { background-color: #2e3440; color: white; padding: 15px; }
+.table tbody td { padding: 15px; vertical-align: middle; }
+
+/* ... (Keep your existing CSS above) ... */
+
+/* ========================================= */
+/* 🖨️ PRINT MODE (Fixes the PDF Report)     */
+/* ========================================= */
+@media print {
+    
+    /* 1. HIDE USER INTERFACE */
+    .navbar,          /* Hides the top blue bar */
+    .btn,             /* Hides all buttons */
+    .nav-btn,         /* Hides navigation links */
+    .no-print,        /* Helper class to hide specific things */
+    ::-webkit-scrollbar { /* Hides scrollbars */
+        display: none !important;
+    }
+
+    /* 2. RESET LAYOUT FOR PAPER */
+    body, html {
+        background-color: white !important;
+        height: auto !important; /* Let content grow beyond one page */
+        overflow: visible !important; /* Stop cutting off the list */
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 3. EXPAND CONTAINERS */
+    .container-fluid, .card, .card-body {
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important; /* Remove card borders */
+        box-shadow: none !important; /* Remove shadows */
+        overflow: visible !important;
+    }
+
+    /* 4. STYLE THE TABLE FOR READING */
+    .table {
+        width: 100% !important;
+        border: 1px solid #000 !important;
+    }
+    
+    .table th {
+        background-color: #f0f0f0 !important;
+        color: black !important;
+        border: 1px solid #000 !important;
+    }
+
+    .table td {
+        border: 1px solid #000 !important;
+        color: black !important;
+    }
+    
+    /* 5. FIX TEXT COLORS */
+    h2, h5, p, span {
+        color: black !important;
+    }
+    
+    /* 6. ADD A REPORT HEADER */
+    /* This adds a title only visible when printing */
+    .card-header::before {
+        content: "Grocery Store - Sales Report";
+        display: block;
+        font-size: 24pt;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+}

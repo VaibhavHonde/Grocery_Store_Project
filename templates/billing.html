@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid h-100 p-0">
+    <div class="row h-100 g-0">
+        
+        <div class="col-md-8 h-100 d-flex flex-column border-end bg-white">
+            
+            <div class="p-3 bg-light border-bottom shadow-sm">
+                <form action="/save_bill" method="POST" onsubmit="return prepareCartData()">
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <select name="customer_id" class="form-select form-select-lg fw-bold text-primary">
+                                {% for c in customers %}
+                                <option value="{{ c.customer_id }}">{{ c.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select name="staff_id" class="form-select form-select-lg fw-bold">
+                                {% for s in staff %}
+                                <option value="{{ s.staff_id }}">{{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 align-items-center">
+                        <div class="col-5">
+                            <select id="productSelect" class="form-select form-select-lg" onchange="updateProductDetails()">
+                                <option value="" data-price="0" data-stock="0">-- Select Item --</option>
+                                {% for p in products %}
+                                <option value="{{ p.product_id }}" data-price="{{ p.price }}" data-name="{{ p.name }}" data-stock="{{ p.quantity }}">
+                                    {{ p.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-2">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">Stk</span>
+                                <input type="text" id="displayStock" class="form-control text-center bg-white" readonly>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">₹</span>
+                                <input type="text" id="displayPrice" class="form-control text-center bg-white" readonly>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <input type="number" id="qtyInput" class="form-control form-control-lg text-center fw-bold" value="1">
+                        </div>
+                        <div class="col-1">
+                            <button type="button" class="btn btn-primary btn-lg w-100 h-100" onclick="addToCart()">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="cart_data" id="cartDataField">
+                    <button type="submit" id="realSubmitBtn" style="display: none;"></button>
+                </form>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto bg-white">
+                <table class="table table-striped table-hover m-0">
+                    <thead class="table-dark sticky-top">
+                        <tr>
+                            <th class="ps-4">Item Name</th>
+                            <th>Price</th>
+                            <th>Qty</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center">Del</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-4 h-100 bg-light d-flex flex-column p-4">
+            
+            {% if success %}
+                <div class="card h-100 shadow-sm d-flex justify-content-center align-items-center p-4">
+                    <div class="alert alert-success w-100 text-center py-3 fs-4 mb-4">
+                        <i class="fas fa-check-circle"></i> Saved!
+                    </div>
+                    <div class="bg-white p-3 rounded shadow mb-4">
+                        <img src="{{ url_for('static', filename=qr_image) }}" style="width: 250px; height: 250px;">
+                    </div>
+                    <h1 class="text-success display-3 fw-bold mb-5">₹ {{ total }}</h1>
+                    <a href="{{ url_for('static', filename=pdf_file) }}" target="_blank" class="btn btn-dark btn-lg w-100 py-4 mb-3 fs-3">
+                        <i class="fas fa-print"></i> Print Bill
+                    </a>
+                    <a href="/billing" class="btn btn-outline-primary btn-lg w-100 py-3 fs-4">Next Customer</a>
+                </div>
+            {% else %}
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <h2 class="m-0 fw-bold">TOTAL TO PAY</h2>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <h1 class="display-1 fw-bold text-dark my-5">₹ <span id="grandTotalText">0.00</span></h1>
+                        <div class="w-100 bg-white p-4 rounded border mb-auto">
+                            <div class="d-flex justify-content-between fs-4 mb-2">
+                                <span>Items:</span> <strong id="itemCountText">0</strong>
+                            </div>
+                            <div class="d-flex justify-content-between fs-4 text-muted">
+                                <span>Tax:</span> <strong>₹ 0.00</strong>
+                            </div>
+                        </div>
+                        <button class="btn btn-success w-100 py-5 display-4 fw-bold shadow" onclick="triggerSubmit()">
+                            PAY NOW <i class="fas fa-arrow-right ms-3"></i>
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Keeping your existing Javascript logic here (it works perfectly with this new HTML)
+    let cart = [];
+    // ... [Copy your existing functions: triggerSubmit, updateProductDetails, addToCart, renderCart, removeItem, prepareCartData] ...
+    function triggerSubmit() { if(prepareCartData()) document.getElementById("realSubmitBtn").click(); }
+    function updateProductDetails() {
+        let sel = document.getElementById("productSelect");
+        let opt = sel.options[sel.selectedIndex];
+        document.getElementById("displayPrice").value = opt.getAttribute("data-price");
+        document.getElementById("displayStock").value = opt.getAttribute("data-stock");
+    }
+    function addToCart() {
+        let sel = document.getElementById("productSelect");
+        if(sel.value===""){alert("Select Item"); return;}
+        let opt = sel.options[sel.selectedIndex];
+        let p_id = sel.value;
+        let p_name = opt.getAttribute("data-name");
+        let price = parseFloat(opt.getAttribute("data-price"));
+        let stock = parseFloat(opt.getAttribute("data-stock"));
+        let qty = parseFloat(document.getElementById("qtyInput").value);
+        
+        let current_qty = 0;
+        let existing = cart.find(i => i.product_id === p_id);
+        if(existing) current_qty = existing.quantity;
+        
+        if((current_qty + qty) > stock) { alert("❌ Insufficient Stock!"); return; }
+
+        if(existing) { existing.quantity += qty; existing.total = existing.quantity * price; }
+        else { cart.push({product_id: p_id, name: p_name, price: price, quantity: qty, total: price*qty}); }
+        renderCart();
+    }
+    function renderCart() {
+        let tbody = document.getElementById("cartBody"); tbody.innerHTML = "";
+        let total = 0; let count = 0;
+        cart.forEach((item, idx) => {
+            total += item.total; count++;
+            tbody.innerHTML += `<tr><td class="ps-4 fw-bold">${item.name}</td><td>${item.price}</td><td>${item.quantity}</td><td class="text-end">${item.total.toFixed(2)}</td><td class="text-center"><button class="btn btn-danger py-1 px-3" onclick="removeItem(${idx})">X</button></td></tr>`;
+        });
+        document.getElementById("grandTotalText").innerText = total.toFixed(2);
+        document.getElementById("itemCountText").innerText = count;
+    }
+    function removeItem(i) { cart.splice(i, 1); renderCart(); }
+    function prepareCartData() { 
+        if(cart.length===0){alert("Empty Cart"); return false;} 
+        document.getElementById("cartDataField").value = JSON.stringify(cart); return true; 
+    }
+</script>
+{% endblock %}

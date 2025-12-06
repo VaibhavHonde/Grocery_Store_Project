@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid h-100 p-0 d-flex flex-column">
+    <div class="p-4 bg-white border-bottom shadow-sm d-flex justify-content-between align-items-center">
+        <h2 class="m-0 text-primary fw-bold"><i class="fas fa-history"></i> Sales History</h2>
+        <button class="btn btn-outline-dark btn-lg" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+    </div>
+    
+    <div class="flex-grow-1 overflow-auto bg-light">
+        <table class="table table-striped table-hover m-0">
+            <thead class="table-dark sticky-top">
+                <tr>
+                    <th class="ps-5">Bill ID</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Cashier</th>
+                    <th class="text-end pe-5">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sale in sales %}
+                <tr>
+                    <td class="ps-5"><span class="badge bg-secondary">#{{ sale.bill_id }}</span></td>
+                    <td>{{ sale.purchase_date.strftime('%d-%b %I:%M %p') }}</td>
+                    <td>{{ sale.customer_name }}</td>
+                    <td>{{ sale.staff_name }}</td>
+                    <td class="text-end pe-5 fw-bold">₹ {{ "%.2f"|format(sale.total_amount) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
