@@ -1,5 +1,5 @@
 from decimal import Decimal
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, url_for
 import mysql.connector
 import os
 from fpdf import FPDF
@@ -7,12 +7,19 @@ import qrcode
 from flask import send_file
 import json
 
+# Global Config
 MERCHANT_UPI_ID = "yourname@upi" 
 MERCHANT_NAME = "Grocery Store"
 
+# Initialize Flask (Standard Web Mode)
 app = Flask(__name__)
-app.secret_key = 'super_secret_key'
+app.secret_key = "my_secret_key_123"
 
+# Ensure static folder exists for saving PDFs/QRs
+if not os.path.exists('static'):
+    os.makedirs('static')
+
+# Database Config
 db_config = {
     'host': 'localhost',
     'user': 'grocery_manager',
@@ -23,6 +30,10 @@ db_config = {
 def get_db_connection():
     connection = mysql.connector.connect(**db_config)
     return connection
+
+# ===================================================
+# ROUTES
+# ===================================================
 
 @app.route('/')
 def index():
@@ -153,7 +164,7 @@ def save_bill():
                                bill_id=bill_id, 
                                total=grand_total, 
                                qr_image=qr_filename,
-                               pdf_file=pdf_filename,  # <--- Passing the PDF name!
+                               pdf_file=pdf_filename, 
                                products=products,
                                customers=customers,
                                staff=staff)
@@ -166,11 +177,6 @@ def save_bill():
             cursor.close()
             conn.close()
 
-
-
-
-
-            
 @app.route('/history')
 def history():
     if 'user_id' not in session:
@@ -301,8 +307,6 @@ def logout():
     return redirect('/login')
 
 
-
-
 # --- HELPER: GENERATE PDF ---
 def generate_bill_pdf(bill_id, customer_name, cart_items, grand_total, date):
     pdf = FPDF()
@@ -348,7 +352,6 @@ def generate_bill_pdf(bill_id, customer_name, cart_items, grand_total, date):
     pdf_path = os.path.join('static', pdf_filename)
     pdf.output(pdf_path)
     return pdf_filename
-
 
 
 if __name__ == '__main__':
